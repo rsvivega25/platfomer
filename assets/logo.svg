@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="brass" x1="16" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f7d788"/>
+      <stop offset="50%" stop-color="#d49b3b"/>
+      <stop offset="100%" stop-color="#8c5a18"/>
+    </linearGradient>
+    <linearGradient id="water" x1="64" y1="44" x2="64" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+  <!-- Soundboard body -->
+  <circle cx="64" cy="64" r="56" fill="#23160f" stroke="url(#brass)" stroke-width="5"/>
+  <circle cx="64" cy="64" r="46" fill="none" stroke="#6f4729" stroke-width="2" stroke-dasharray="4 4"/>
+  <!-- Acoustic f-hole accents -->
+  <path d="M31 44 C26 54, 34 74, 29 84" stroke="#9a6434" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M97 44 C102 54, 94 74, 99 84" stroke="#9a6434" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Vertical fret strings -->
+  <line x1="48" y1="22" x2="48" y2="106" stroke="#d49b3b" stroke-opacity="0.35" stroke-width="1.5"/>
+  <line x1="80" y1="22" x2="80" y2="106" stroke="#d49b3b" stroke-opacity="0.35" stroke-width="1.5"/>
+  <!-- Clepsydra vessel -->
+  <rect x="46" y="34" width="36" height="62" rx="8" fill="#101922" stroke="url(#brass)" stroke-width="3.5"/>
+  <rect x="50" y="58" width="28" height="34" rx="4" fill="url(#water)"/>
+  <!-- Target water mark -->
+  <line x1="42" y1="58" x2="86" y2="58" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Water drip from top siphon -->
+  <path d="M64 22 L64 34" stroke="url(#brass)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M64 41 C64 41 69 47 69 50 C69 52.8 66.8 55 64 55 C61.2 55 59 52.8 59 50 C59 47 64 41 64 41 Z" fill="#7dd3fc"/>
+  <!-- Fret bars -->
+  <line x1="49" y1="48" x2="79" y2="48" stroke="#f7d788" stroke-opacity="0.4" stroke-width="1.5"/>
+  <line x1="49" y1="70" x2="79" y2="70" stroke="#f7d788" stroke-opacity="0.4" stroke-width="1.5"/>
+  <line x1="49" y1="82" x2="79" y2="82" stroke="#f7d788" stroke-opacity="0.4" stroke-width="1.5"/>
+</svg>

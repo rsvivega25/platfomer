@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>G1372: Luthier Clepsydra — Meter-Driven Acoustic Platformer</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Full-screen Interactive 2D Canvas -->
+    <canvas id="game-canvas" aria-label="G1372 Luthier Clepsydra Game Canvas"></canvas>
+
+    <!-- Atmospheric Vignette -->
+    <div class="vignette-overlay" aria-hidden="true"></div>
+
+    <!-- ==================== MAIN MENU SCREEN ==================== -->
+    <section id="screen-menu" class="screen screen--active" aria-label="Main Menu">
+      <div class="menu-card panel-wood">
+        <div class="menu-brand">
+          <img src="assets/logo.svg" alt="Luthier Clepsydra Emblem" class="brand-logo" />
+          <p class="eyebrow">G1372 &bull; METER-DRIVEN ACOUSTIC PLATFORMER</p>
+          <h1 class="game-title">LUTHIER CLEPSYDRA</h1>
+          <p class="game-subtitle">
+            Meter water-drip siphons across soundboard-fret benches, time gate openings to matching vessel levels,
+            and alternate high-friction &amp; zero-friction states before dissonant string tension seals the route.
+          </p>
+        </div>
+
+        <div class="menu-actions">
+          <button id="btn-play" class="btn btn-primary btn-lg" type="button">
+            ENTER WORKSHOP
+          </button>
+          <div class="menu-row">
+            <button id="btn-howto" class="btn btn-secondary" type="button">HOW TO PLAY</button>
+            <button id="btn-settings" class="btn btn-secondary" type="button">SETTINGS</button>
+          </div>
+          <button id="btn-menu-sound" class="btn btn-ghost sound-toggle-btn" type="button" aria-pressed="true">
+            <span class="sound-dot" id="menu-sound-dot"></span>
+            <span id="menu-sound-label">ACOUSTIC AUDIO: ON</span>
+          </button>
+        </div>
+
+        <div class="menu-controls-strip">
+          <span><kbd>A</kbd><kbd>D</kbd> Move</span>
+          <span><kbd>SPACE</kbd> Jump</span>
+          <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> / <kbd>E</kbd> Fret Siphon</span>
+          <span><kbd>F</kbd> Open Gate</span>
+          <span><kbd>Q</kbd> / <kbd>SHIFT</kbd> Friction</span>
+          <span><kbd>R</kbd> Reset</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LEVEL SELECTION SCREEN ==================== -->
+    <section id="screen-levels" class="screen" aria-label="Level Selection">
+      <div class="levels-wrapper panel-wood">
+        <header class="panel-header">
+          <button id="btn-levels-back" class="btn btn-ghost btn-sm" type="button">&larr; BACK</button>
+          <div class="panel-header-center">
+            <p class="eyebrow">ACOUSTIC WORKSHOP BENCHES</p>
+            <h2 class="panel-title">SELECT BENCH STAGE</h2>
+          </div>
+          <div class="header-spacer"></div>
+        </header>
+
+        <div id="levels-grid" class="levels-grid">
+          <!-- Populated dynamically by game.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GAMEPLAY HUD ==================== -->
+    <section id="screen-hud" class="hud-layer" aria-label="Gameplay HUD">
+      <!-- Top Bar -->
+      <div class="hud-top">
+        <!-- Left: Stage & Friction State -->
+        <div class="hud-group hud-left panel-hud">
+          <div class="hud-stage-row">
+            <span id="hud-level-badge" class="stage-pill">BENCH 01</span>
+            <span id="hud-level-name" class="stage-name">Calm Acoustic Workbench</span>
+          </div>
+          <div class="hud-friction-row">
+            <div id="hud-friction-pill" class="friction-pill friction-high">
+              <span class="friction-dot"></span>
+              <span id="hud-friction-label">HIGH-FRICTION (ROSIN)</span>
+            </div>
+            <span class="key-hint"><kbd>Q</kbd> Toggle</span>
+          </div>
+          <div class="hud-gates-row">
+            <span>Gates Tuned: <strong id="hud-gates-count">0 / 2</strong></span>
+            <span>Dampers: <strong id="hud-dampers-count">0 / 0</strong></span>
+          </div>
+        </div>
+
+        <!-- Center: Soundboard-Fret Clepsydra Rig Control -->
+        <div id="hud-clepsydra-box" class="hud-group hud-center panel-hud">
+          <div class="clep-header">
+            <span id="hud-rig-title" class="clep-title">CLEPSYDRA RIG #1</span>
+            <span id="hud-rig-status" class="clep-status">METER SIPHON</span>
+          </div>
+          <div class="clep-meter-wrap">
+            <div class="clep-bar-track">
+              <div id="hud-rig-target" class="clep-target-band"></div>
+              <div id="hud-rig-fill" class="clep-water-fill"></div>
+              <div id="hud-rig-needle" class="clep-target-needle"></div>
+            </div>
+            <div class="clep-readout">
+              <span id="hud-rig-pct">0%</span>
+              <span class="clep-sep">/</span>
+              <span id="hud-rig-target-pct">Target 60%</span>
+            </div>
+          </div>
+          <div class="clep-frets-row">
+            <button id="hud-fret-1" class="fret-chip" type="button" data-fret="1"><kbd>1</kbd> Slow +</button>
+            <button id="hud-fret-2" class="fret-chip" type="button" data-fret="2"><kbd>2</kbd> Fast +</button>
+            <button id="hud-fret-3" class="fret-chip" type="button" data-fret="3"><kbd>3</kbd> Drain &minus;</button>
+            <button id="hud-gate-btn" class="gate-chip" type="button"><kbd>F</kbd> Open Gate</button>
+          </div>
+        </div>
+
+        <!-- Right: Dissonant String Tension & Utility Buttons -->
+        <div class="hud-group hud-right panel-hud">
+          <div class="tension-header">
+            <span class="tension-title">STRING TENSION</span>
+            <span id="hud-tension-pct" class="tension-pct">CALM</span>
+          </div>
+          <div class="tension-bar-track">
+            <div id="hud-tension-fill" class="tension-bar-fill"></div>
+          </div>
+          <div class="hud-util-row">
+            <span id="hud-timer" class="hud-timer">00:00.0</span>
+            <div class="hud-btns">
+              <button id="btn-hud-restart" class="btn-icon" type="button" title="Restart Stage (R)">&#8635;</button>
+              <button id="btn-hud-sound" class="btn-icon" type="button" title="Toggle Sound (M)">&#9835;</button>
+              <button id="btn-hud-pause" class="btn-icon" type="button" title="Pause (Esc)">&#10074;&#10074;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast / Prompt Banner -->
+      <div id="hud-banner" class="hud-banner" aria-live="polite"></div>
+
+      <!-- Optional On-Screen Touch / Click Controls -->
+      <div id="touch-controls" class="touch-controls" aria-hidden="true">
+        <div class="touch-pad-left">
+          <button class="touch-btn" data-touch="left" type="button">&larr;</button>
+          <button class="touch-btn" data-touch="right" type="button">&rarr;</button>
+          <button class="touch-btn touch-btn--jump" data-touch="jump" type="button">JUMP</button>
+        </div>
+        <div class="touch-pad-right">
+          <button class="touch-btn touch-btn--accent" data-touch="fret" type="button">FRET</button>
+          <button class="touch-btn touch-btn--gold" data-touch="gate" type="button">GATE</button>
+          <button class="touch-btn touch-btn--cyan" data-touch="friction" type="button">FRICTION</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODAL: HOW TO PLAY ==================== -->
+    <section id="screen-howto" class="screen modal-backdrop" role="dialog" aria-modal="true" aria-label="How To Play">
+      <div class="modal-card panel-wood modal-card--lg">
+        <header class="modal-header">
+          <p class="eyebrow">WORKSHOP MANUAL</p>
+          <h2 class="panel-title">SOUNDBOARD-FRET CLEPSYDRA GUIDE</h2>
+        </header>
+
+        <div class="howto-grid">
+          <div class="howto-item">
+            <h3>1. Meter Water-Drip Siphons</h3>
+            <p>
+              Each locked brass gate is linked to the nearest <strong>Clepsydra Rig</strong>.
+              Use frets <kbd>1</kbd> (Slow Fill), <kbd>2</kbd> (Fast Fill), <kbd>3</kbd> (Drain Siphon), or tap <kbd>E</kbd>
+              to cycle frets and guide the vessel water into the glowing green/gold <strong>Target Band</strong>.
+            </p>
+          </div>
+          <div class="howto-item">
+            <h3>2. Time Gate Openings (<kbd>F</kbd>)</h3>
+            <p>
+              When the vessel water matches the target level, press <kbd>F</kbd> (or <kbd>Enter</kbd>) to strike the chime and
+              latch the gate open! Well-timed openings also calm <strong>Dissonant String Tension</strong>.
+              Mistiming adds tension!
+            </p>
+          </div>
+          <div class="howto-item">
+            <h3>3. Alternate Friction States (<kbd>Q</kbd> / <kbd>Shift</kbd>)</h3>
+            <p>
+              Toggle the workshop between <strong>High-Friction (Rosin)</strong> for instant braking on narrow pegs and moving benches,
+              and <strong>Zero-Friction (Lacquer)</strong> to carry gliding momentum across wide workshop chasms.
+            </p>
+          </div>
+          <div class="howto-item">
+            <h3>4. Beat Dissonant String Tension</h3>
+            <p>
+              In advanced benches, crimson harp strings tighten over time. Collect golden <strong>Harmonic Dampers</strong>
+              and open gates swiftly before tension hits 100% and snaps shut across the route.
+            </p>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-howto-close" class="btn btn-primary" type="button">GOT IT</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODAL: SETTINGS ==================== -->
+    <section id="screen-settings" class="screen modal-backdrop" role="dialog" aria-modal="true" aria-label="Settings">
+      <div class="modal-card panel-wood modal-card--sm">
+        <header class="modal-header">
+          <p class="eyebrow">WORKSHOP PREFERENCES</p>
+          <h2 class="panel-title">SETTINGS</h2>
+        </header>
+
+        <div class="settings-list">
+          <label class="setting-row">
+            <span>Acoustic Synth Audio</span>
+            <input id="setting-sound" type="checkbox" checked />
+          </label>
+          <label class="setting-row">
+            <span>Master Volume</span>
+            <input id="setting-volume" type="range" min="0" max="100" value="75" />
+          </label>
+          <label class="setting-row">
+            <span>Screen Shake &amp; String Vibrato</span>
+            <input id="setting-shake" type="checkbox" checked />
+          </label>
+          <label class="setting-row">
+            <span>Unlock All 5 Stages (Practice)</span>
+            <input id="setting-unlock-all" type="checkbox" />
+          </label>
+          <label class="setting-row">
+            <span>Touch Controls Overlay</span>
+            <select id="setting-touch" class="select-input">
+              <option value="auto">Auto (Touch / Narrow)</option>
+              <option value="on">Always On</option>
+              <option value="off">Always Off</option>
+            </select>
+          </label>
+          <div class="setting-row setting-row--danger">
+            <span>Reset Best Times &amp; Progress</span>
+            <button id="btn-reset-progress" class="btn btn-danger btn-sm" type="button">RESET</button>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-settings-ok" class="btn btn-primary" type="button">SAVE &amp; CLOSE</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODAL: PAUSE ==================== -->
+    <section id="screen-pause" class="screen modal-backdrop" role="dialog" aria-modal="true" aria-label="Game Paused">
+      <div class="modal-card panel-wood modal-card--sm">
+        <p class="eyebrow">BENCHWORK PAUSED</p>
+        <h2 class="panel-title">PAUSED</h2>
+        <div class="modal-stack">
+          <button id="btn-pause-resume" class="btn btn-primary" type="button">RESUME</button>
+          <button id="btn-pause-restart" class="btn btn-secondary" type="button">RESTART BENCH</button>
+          <button id="btn-pause-howto" class="btn btn-secondary" type="button">HOW TO PLAY</button>
+          <button id="btn-pause-levels" class="btn btn-secondary" type="button">STAGE SELECT</button>
+          <button id="btn-pause-menu" class="btn btn-ghost" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODAL: VICTORY ==================== -->
+    <section id="screen-victory" class="screen modal-backdrop" role="dialog" aria-modal="true" aria-label="Victory">
+      <div class="modal-card panel-wood victory-card">
+        <div class="result-badge victory-badge">RESONANCE ACHIEVED</div>
+        <h2 id="victory-heading" class="panel-title">BENCH CLEARED!</h2>
+        <p id="victory-subtext" class="result-subtext">All clepsydra gates tuned before dissonant lock.</p>
+
+        <div class="result-stats">
+          <div class="result-stat-box">
+            <span class="stat-lbl">SCORE</span>
+            <span id="victory-score" class="result-stat-val">0</span>
+          </div>
+          <div class="result-stat-box">
+            <span class="stat-lbl">CLEAR TIME</span>
+            <span id="victory-time" class="result-stat-val">00:00.0</span>
+          </div>
+          <div class="result-stat-box">
+            <span class="stat-lbl">PEAK TENSION</span>
+            <span id="victory-tension" class="result-stat-val">0%</span>
+          </div>
+        </div>
+
+        <div class="modal-stack">
+          <button id="btn-victory-next" class="btn btn-primary" type="button">NEXT BENCH &rarr;</button>
+          <div class="menu-row">
+            <button id="btn-victory-replay" class="btn btn-secondary" type="button">REPLAY</button>
+            <button id="btn-victory-levels" class="btn btn-secondary" type="button">STAGES</button>
+          </div>
+          <button id="btn-victory-menu" class="btn btn-ghost" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODAL: GAME OVER ==================== -->
+    <section id="screen-gameover" class="screen modal-backdrop" role="dialog" aria-modal="true" aria-label="Game Over">
+      <div class="modal-card panel-wood gameover-card">
+        <div class="result-badge gameover-badge">ROUTE BLOCKED</div>
+        <h2 class="panel-title">DISSONANT LOCK</h2>
+        <p id="gameover-reason" class="result-subtext">Dissonant string tension sealed the workshop route.</p>
+
+        <div class="result-stats">
+          <div class="result-stat-box">
+            <span class="stat-lbl">GATES TUNED</span>
+            <span id="gameover-gates" class="result-stat-val">0 / 2</span>
+          </div>
+          <div class="result-stat-box">
+            <span class="stat-lbl">TIME</span>
+            <span id="gameover-time" class="result-stat-val">00:00.0</span>
+          </div>
+        </div>
+
+        <div class="modal-stack">
+          <button id="btn-gameover-retry" class="btn btn-primary" type="button">RETRY BENCH (R)</button>
+          <button id="btn-gameover-levels" class="btn btn-secondary" type="button">STAGE SELECT</button>
+          <button id="btn-gameover-menu" class="btn btn-ghost" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
